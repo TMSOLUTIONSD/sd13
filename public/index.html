@@ -47,12 +47,12 @@ image-slot img{transition:transform .6s cubic-bezier(.2,.7,.2,1);}
   <header style="position:sticky; top:0; z-index:20; background:rgba(244,242,238,.86); backdrop-filter:saturate(1.4) blur(14px); border-bottom:5px solid transparent; border-image:url(assets/wood-vigas.jpg) 40 round;">
     <div style="display:flex; align-items:center; justify-content:space-between; gap:20px; padding:14px {{ L.pad }};">
       <div style="display:flex; align-items:center; gap:28px; min-width:0;">
-        <sc-if value="{{ L.mob }}">
+        <sc-if value="{{ L.narrow }}">
           <button onClick="{{ toggleMenu }}" aria-label="Menú" style="background:none; border:0; padding:8px; margin-left:-8px; cursor:pointer; font-size:24px; display:flex; color:#17140f; border-radius:999px;"><i class="ph ph-list"></i></button>
         </sc-if>
         <img src="assets/sd13-logo-black.png" alt="SD13 Collezione" onClick="{{ go.home }}" style="height:{{ L.logoH }}; width:auto; cursor:pointer; display:block;">
-        <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}">
-          <nav style="display:flex; gap:22px; font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600;">
+        <sc-if value="{{ L.wide }}" hint-placeholder-val="{{ true }}">
+          <nav style="display:flex; gap:6px; white-space:nowrap; font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600;">
             <span onClick="{{ go.all }}" style="cursor:pointer; padding:8px 12px; border-radius:999px; border:1px solid transparent;" style-hover="background:#e9e5de; border-color:#d6cfc4; color:#7a3322;">{{ t.nav_shop }}</span>
             <span onClick="{{ go.nuevo }}" style="cursor:pointer; padding:8px 12px; border-radius:999px; border:1px solid transparent;" style-hover="background:#e9e5de; border-color:#d6cfc4; color:#7a3322;">{{ t.nav_new }}</span>
             <span onClick="{{ go.custom }}" style="cursor:pointer; padding:8px 12px; border-radius:999px; border:1px solid transparent;" style-hover="background:#e9e5de; border-color:#d6cfc4; color:#7a3322;">SD13 Custom</span>
@@ -62,7 +62,7 @@ image-slot img{transition:transform .6s cubic-bezier(.2,.7,.2,1);}
           </nav>
         </sc-if>
       </div>
-      <div style="display:flex; align-items:center; gap:12px;"><div style="display:flex; gap:2px; padding:3px; border-radius:999px; background:#e9e5de;"><sc-for list="{{ langs }}" as="lg" hint-placeholder-count="3"><button onClick="{{ lg.pick }}" aria-label="{{ lg.name }}" style="border:0; background:{{ lg.bg }}; color:{{ lg.fg }}; font-size:11px; font-weight:700; letter-spacing:.06em; padding:6px 9px; border-radius:999px; cursor:pointer;">{{ lg.code }}</button></sc-for></div><button onClick="{{ go.cart }}" aria-label="Carrito" style="display:flex; align-items:center; gap:8px; background:none; border:0; cursor:pointer; color:#17140f; font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; padding:8px 0; border-radius:999px;">
+      <div style="display:flex; align-items:center; gap:12px;"><sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><button onClick="{{ go.admin }}" aria-label="{{ t.adminLink }}" title="{{ t.adminLink }}" style="display:flex; align-items:center; gap:6px; background:#2f3526; color:#f4f2ee; border:0; cursor:pointer; font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; padding:7px 12px; border-radius:999px; white-space:nowrap;" style-hover="background:#7a3322;"><i class="ph ph-lock-key" style="font-size:15px;"></i><sc-if value="{{ L.wide }}" hint-placeholder-val="{{ true }}"><span>{{ t.adminLink }}</span></sc-if></button></sc-if><div style="display:flex; gap:2px; padding:3px; border-radius:999px; background:#e9e5de;"><sc-for list="{{ langs }}" as="lg" hint-placeholder-count="3"><button onClick="{{ lg.pick }}" aria-label="{{ lg.name }}" style="border:0; background:{{ lg.bg }}; color:{{ lg.fg }}; font-size:11px; font-weight:700; letter-spacing:.06em; padding:6px 9px; border-radius:999px; cursor:pointer;">{{ lg.code }}</button></sc-for></div><button onClick="{{ go.cart }}" aria-label="Carrito" style="display:flex; align-items:center; gap:8px; background:none; border:0; cursor:pointer; color:#17140f; font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; padding:8px 0; border-radius:999px;">
         <i class="ph ph-handbag" style="font-size:22px;"></i>
         <span style="min-width:22px; height:22px; border-radius:11px; background:#7a3322; color:#f4f2ee; display:flex; align-items:center; justify-content:center; font-size:11px; letter-spacing:0;">{{ cartCount }}</span>
       </button>
@@ -926,6 +926,7 @@ image-slot img{transition:transform .6s cubic-bezier(.2,.7,.2,1);}
       <span onClick="{{ go.store }}" style="cursor:pointer;">{{ t.storeKicker }}</span>
       <span onClick="{{ go.contact }}" style="cursor:pointer;">{{ t.nav_contact }}</span>
       <span onClick="{{ go.blog }}" style="cursor:pointer;">Blog</span>
+      <span onClick="{{ go.admin }}" style="cursor:pointer; display:flex; align-items:center; gap:8px; margin-top:8px; color:#7a3322;"><i class="ph ph-lock-key" style="font-size:16px;"></i>{{ t.adminLink }}</span>
     </div>
   </div>
 </sc-if>
@@ -1143,7 +1144,7 @@ class Component extends DCLogic {
     this.set({orders:[order,...s.orders],products,cart:[],lastOrder:order}); this.go('confirm');}
   renderVals(){
     LANG=this.state.lang||'es'; const s={...this.state,w:Number(this.props.frameWidth)||this.state.w}, mob=s.w<760, tab=s.w<1080, frameH=this.props.frameHeight ?? '100vh';
-    const L={mob,desk:!mob,pad:mob?'18px':'40px',gap:mob?'10px':'16px',sec:mob?'56px':'96px',secS:mob?'32px':'56px',
+    const L={mob,desk:!mob,wide:s.w>=1280,narrow:s.w<1280,pad:mob?'18px':'40px',gap:mob?'10px':'16px',sec:mob?'56px':'96px',secS:mob?'32px':'56px',
       h1:mob?'64px':(tab?'96px':'128px'),h1c:mob?'72px':'140px',h2:mob?'38px':'60px',h3:mob?'30px':'40px',
       grid:mob?'repeat(2,minmax(0,1fr))':tab?'repeat(3,minmax(0,1fr))':'repeat(4,minmax(0,1fr))',
       catGrid:mob?'repeat(2,minmax(0,1fr))':'repeat(3,minmax(0,1fr))',
